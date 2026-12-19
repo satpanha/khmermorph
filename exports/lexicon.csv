@@ -1,0 +1,5 @@
+surface,canonical,relation,status,source,reviewer,notes
+ភាសា,ភាសា,same,unreviewed,seed-example,,"pipeline test entry, not linguistic data"
+សិទ្ធិ,សិទ្ធិ,same,unreviewed,seed-example,,"pipeline test entry, not linguistic data"
+សិទិ្ធ,សិទ្ធិ,encoding_variant,unreviewed,seed-example,,illustrative mis-ordered form; needs reviewer
+ប្ដី,ប្តី,spelling_variant,disputed,seed-example,,look-alike subscripts TA/DA; sources disagree on which is standard; needs policy decision

@@ -1,0 +1,4 @@
+{"surface": "ភាសា", "canonical": "ភាសា", "relation": "same", "status": "unreviewed", "source": "seed-example", "reviewer": "", "notes": "pipeline test entry, not linguistic data"}
+{"surface": "សិទ្ធិ", "canonical": "សិទ្ធិ", "relation": "same", "status": "unreviewed", "source": "seed-example", "reviewer": "", "notes": "pipeline test entry, not linguistic data"}
+{"surface": "សិទិ្ធ", "canonical": "សិទ្ធិ", "relation": "encoding_variant", "status": "unreviewed", "source": "seed-example", "reviewer": "", "notes": "illustrative mis-ordered form; needs reviewer"}
+{"surface": "ប្ដី", "canonical": "ប្តី", "relation": "spelling_variant", "status": "disputed", "source": "seed-example", "reviewer": "", "notes": "look-alike subscripts TA/DA; sources disagree on which is standard; needs policy decision"}
