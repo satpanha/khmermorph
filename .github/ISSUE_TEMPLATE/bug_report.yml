@@ -1,0 +1,71 @@
+name: Bug report
+description: Report a reproducible defect in KhmerMorph.
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Please check existing issues before submitting. The project is pre-alpha; include enough detail to reproduce the behavior.
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug description
+      description: What happened, and where in KhmerMorph did you observe it?
+      placeholder: Describe the problem clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Provide the smallest steps or input that reproduce the issue.
+      placeholder: |
+        1. Install or run KhmerMorph ...
+        2. Run ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead?
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      description: Include the full version if known (for example, output of `python --version`).
+      placeholder: "3.x.y"
+    validations:
+      required: true
+  - type: input
+    id: operating-system
+    attributes:
+      label: Operating system
+      description: Include the OS and version where possible.
+      placeholder: "Windows 11, Ubuntu 24.04, macOS 15"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error messages
+      description: Paste relevant traceback, command output, or logs. Remove secrets and personal information.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked for an existing issue describing this problem.
+          required: true

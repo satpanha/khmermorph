@@ -1,223 +1,161 @@
 # KhmerMorph
 
-**A reviewed Khmer spelling-variant lexicon, with search-ready exports and an honest measurement of whether it helps.**
+KhmerMorph is a small Python package for looking up Khmer written forms in a local lexicon. It normalizes a token conservatively, then returns a known form, a mapped variant, an ambiguous result, or an abstaining result when it cannot decide.
 
-> **Status: planning / pre-alpha.** Nothing in this repository is released yet. Sections marked *(planned)* describe the target for v0.1. Numbers marked **TBD** will come from experiments, not from this document.
+The repository is pre-alpha. Its committed lexicon contains four seed examples for exercising the software; they are marked unreviewed or disputed and are not a reviewed Khmer resource. The project has no published package release, real-world evaluation set, or demonstrated linguistic accuracy.
 
----
+## Scope
 
-## What works today (scaffold)
+KhmerMorph currently provides:
 
-```bash
-pip install -e .[dev]
-pytest                                   # unit tests
-khmermorph validate                      # lexicon rules
-khmermorph lookup <word>                 # abstaining lookup
-khmermorph export --format es-synonyms --output exports/synonyms_es.txt
-python eval/ablation.py                  # harness, runs on synthetic toy data only
-python tools/find_candidates.py corpus.txt --output candidates.csv
-python pilot/agreement.py pilot/your_sheet.csv
+- A JSONL lexicon loader, structural validation, and exact surface-form lookup.
+- Conservative NFC normalization and removal of whitespace and zero-width space/BOM characters at token edges.
+- Python and command-line lookup, plus processing of whitespace-separated tokens supplied by the caller.
+- CSV and Elasticsearch/OpenSearch-style synonym-rule exports.
+- Candidate grouping and a small synthetic retrieval harness for development.
+
+KhmerMorph does not tokenize or segment Khmer text, correct arbitrary spelling, reorder characters, infer unknown forms, or provide a complete spell checker, stemmer, lemmatizer, or general NLP framework. Candidate groups are heuristics for human review, not linguistic decisions. The annotation policy in `docs/annotation_guide.md` is still a draft.
+
+## Requirements and installation
+
+Python 3.9 or later is required. From a repository checkout, install the package in editable mode:
+
+```console
+python -m pip install -e .
 ```
 
-The lexicon currently holds four **unreviewed seed entries** that only exercise the pipeline. They are not linguistic data. All real work (reviewers, sources, 2,000 entries, real test set) is still to do.
+To install the development dependency used by the tests:
 
-## What is this?
-
-The same Khmer word can be written in more than one way: characters typed in a different order, an encoding mistake, or look-alike subscript letters. To a computer these are different words, so a search for one spelling misses documents that use the other.
-
-KhmerMorph is a small, open, human-reviewed word list that maps those written forms to one **canonical form**, together with:
-
-- a lookup function (Python and command line),
-- files you can load into a search engine (Elasticsearch / OpenSearch synonym file, CSV),
-- a written policy that defines what "canonical form" means for Khmer,
-- a test set and a report that measure whether the idea actually improves search.
-
-## What it is **not**
-
-- Not a spell checker. It does not guess what you meant to type. A word that is not in the lexicon returns `unknown`.
-- Not a tokenizer or word segmenter. Pair it with an existing one.
-- Not a general-purpose stemmer or lemmatizer. Khmer has little productive inflection, and this project does not assume a lemmatizer is needed; v0.1 tests that question.
-- Not a machine-learning model. v0.1 is a reviewed table plus a small program.
-
-## How it works
-
-```
-Khmer text
-   │
-Unicode normalization + word segmentation   (reused from existing tools)
-   │
-for each word → look it up in the reviewed lexicon
-   │
-   ├─ found      → returns the word, marked "found"
-   ├─ variant    → returns the canonical form, marked "variant"
-   ├─ ambiguous  → more than one reviewed candidate; no guess is made
-   ├─ out_of_scope → not Khmer (e.g. Latin text, numbers)
-   └─ unknown    → not in the lexicon; no guess is made
+```console
+python -m pip install -e ".[dev]"
 ```
 
-## Quick start *(planned)*
+The default lexicon path points to `lexicon/lexicon_v0.1.jsonl` in the repository layout. The lexicon is not bundled into the built wheel, so use a checkout for the default data or provide an explicit lexicon path. `KHMERMORPH_LEXICON` can also point the Python convenience API to a JSONL file.
 
-```bash
-pip install khmermorph      # not yet published
-```
+## Python API
+
+The convenience function loads the default repository lexicon on first use:
 
 ```python
 from khmermorph import lookup
 
-lookup("សិទិ្ធ")
-# {"surface": "សិទិ្ធ", "canonical": "សិទ្ធិ", "status": "variant",
-#  "relation": "encoding_variant", "reviewed": True}
-
-lookup("blorptag")
-# {"surface": "blorptag", "canonical": None, "status": "out_of_scope"}
+result = lookup("Facebook")
+print(result)
+# {'surface': 'Facebook', 'canonical': None, 'status': 'out_of_scope'}
 ```
 
-*The Khmer example above is illustrative. Which spelling is canonical in each case is decided by the annotation guide and reviewers, not by this README.*
+For explicit data and a self-contained example, construct a `Lexicon` directly. This example illustrates the API only; it does not add or endorse a real Khmer spelling decision:
 
-Command line:
+```python
+from khmermorph import Lexicon
+from khmermorph.core import Entry
 
-```bash
-khmermorph process input.txt --output result.jsonl
+lexicon = Lexicon([
+    Entry(
+        surface="FORM_VARIANT",
+        canonical="CANONICAL_FORM",
+        relation="spelling_variant",
+        status="accepted",
+        source="example-source",
+        reviewer="reviewer-id",
+    )
+])
+
+print(lexicon.lookup("FORM_VARIANT"))
+# status: 'variant', canonical: 'CANONICAL_FORM'
 ```
 
-## Outputs
+`lookup` returns a dictionary. Statuses are:
 
-| Output | Path | For whom |
-|---|---|---|
-| Reviewed lexicon (source of truth) | `lexicon/lexicon_v0.1.jsonl` | everyone |
-| Elasticsearch / OpenSearch synonym file | `exports/synonyms_es.txt` | search developers |
-| CSV export | `exports/lexicon.csv` | spreadsheets, other tools |
-| Python lookup + CLI | `khmermorph/` | Python developers |
-| Annotation guide | `docs/annotation_guide.md` | contributors, linguists |
-| Gold test set | `eval/gold_v0.1.jsonl` | researchers |
-| Ablation report | `report/results.md` | everyone choosing a Khmer search setup |
+| Status | Meaning |
+|---|---|
+| `found` | A lexicon entry maps the surface to itself. |
+| `variant` | One unambiguous entry maps the surface to a canonical form. |
+| `ambiguous` | The entry is disputed or has multiple candidate canonical forms; no canonical form is returned. |
+| `unknown` | The Khmer-containing surface is not in the applicable lexicon entries. |
+| `out_of_scope` | The normalized value is empty or contains no character in the Khmer Unicode ranges handled by this package. |
 
-### Lexicon entry format
+By default, lookup considers all statuses, including unreviewed entries. Pass `reviewed_only=True` to `lookup` or `Lexicon.lookup` to consider only `accepted` entries. `reviewed` is true only when all matching entries are accepted. In all cases the lookup is exact after the limited normalization described above; it does not search for approximate matches.
+
+## Lexicon format
+
+The source lexicon is newline-delimited JSON at `lexicon/lexicon_v0.1.jsonl`, with one object per entry:
 
 ```json
-{
-  "surface": "...",
-  "canonical": "...",
-  "relation": "spelling_variant",
-  "status": "accepted",
-  "source": "corpus-sample",
-  "reviewer": "reviewer-1",
-  "notes": ""
-}
+{"surface":"...","canonical":"...","relation":"spelling_variant","status":"unreviewed","source":"source-id","reviewer":"","notes":""}
 ```
 
-| Field | Meaning |
-|---|---|
-| `surface` | The written form as found in text |
-| `canonical` | The standard form it maps to |
-| `relation` | `same`, `spelling_variant`, `encoding_variant`, ... (full list in the annotation guide) |
-| `status` | `accepted`, `disputed`, or `unreviewed` |
-| `source` | Where the entry came from (every entry must have one) |
-| `reviewer` | Who checked it |
+Required fields are `surface`, `canonical`, `relation`, `status`, and `source`. `reviewer` and `notes` are optional in the loader but are included in project records. Supported relations are `same`, `spelling_variant`, and `encoding_variant`. Supported statuses are `accepted`, `unreviewed`, and `disputed`. Accepted entries require a reviewer. See `docs/annotation_guide.md` for the draft annotation policy and `lexicon/SOURCES.md` for recorded source IDs.
 
-### Using the search-engine export *(planned)*
+Validation checks required values, field values, normalization, relation consistency, duplicate pairs, conflicting canonicals, and whether a canonical form has a `same` entry. The last condition is a warning; validation does not verify linguistic correctness, source permissions, or authorship.
 
-`exports/synonyms_es.txt` contains one mapping per line:
+## Command-line use
 
-```
-<variant> => <canonical>
+After installation from a checkout, the `khmermorph` command is available. The global `--lexicon` option can select another JSONL file:
+
+```console
+khmermorph --lexicon lexicon/lexicon_v0.1.jsonl lookup "សិទ្ធិ"
+khmermorph --lexicon lexicon/lexicon_v0.1.jsonl lookup --reviewed-only "សិទ្ធិ"
+khmermorph --lexicon lexicon/lexicon_v0.1.jsonl validate
 ```
 
-Load it with a synonym filter in Elasticsearch or OpenSearch, or alongside an existing Khmer analyzer. The exact setup instructions will be in `docs/search_engines.md`.
+The example word is present as an unreviewed seed entry, so it is a software demonstration, not a recommendation about spelling. `--reviewed-only` excludes it.
 
-## Does it help? *(planned: results TBD)*
+`process` reads UTF-8 text and splits each line on whitespace. Input must already be tokenized or segmented; output is one JSON object per token, with line and token position:
 
-The v0.1 report compares these setups on a small Khmer retrieval test set, using BM25:
+```console
+khmermorph process input.txt --output results.jsonl
+```
 
-| Setup | Recall@5 | MRR |
-|---|---|---|
-| ICU syllable tokens | TBD | TBD |
-| Word segmentation | TBD | TBD |
-| + character-order correction | TBD | TBD |
-| + KhmerMorph canonical lexicon | TBD | TBD |
-| + stop words | TBD | TBD |
+To use a non-default lexicon, place `--lexicon path/to/lexicon.jsonl` before the subcommand. `validate` exits nonzero if it finds errors; warnings alone do not make it fail.
 
-If the lexicon adds little, the report will say so. A negative result is still a result.
+## Validation and exports
 
-Reproduce every number in the report:
+Validate the checked-in lexicon with:
 
-```bash
+```console
+khmermorph validate
+```
+
+Create exports with:
+
+```console
+khmermorph export --format csv --output lexicon-export.csv
+khmermorph export --format es-synonyms --output synonyms-export.txt
+```
+
+CSV includes all lexicon entries. The synonym export omits `same` and `disputed` entries and includes only `accepted` entries by default. `--include-unreviewed` also includes unreviewed entries and marks the output as not for production; disputed entries remain excluded. These are text exports, not a tested search-engine integration or a complete Khmer analyzer configuration.
+
+## Tests and evaluation
+
+Run the test suite from the repository root:
+
+```console
+python -m pytest
+```
+
+Run the ablation harness:
+
+```console
 python eval/ablation.py
 ```
 
-## Repository layout *(planned)*
+The harness uses only the committed files in `eval/toy/`. Its synthetic passages, queries, and judgments exercise program behavior; they are not representative real-world data, a benchmark, or evidence of retrieval quality. The planned external adapters print `TBD`. No real-world evaluation results are currently available.
 
-```
-khmermorph/
-├── README.md
-├── LICENSE                     # code license
-├── LICENSE-DATA                # data license
-├── CITATION.cff
-├── CONTRIBUTING.md
-├── lexicon/
-│   ├── lexicon_v0.1.jsonl
-│   └── SOURCES.md              # source and license of every entry
-├── exports/
-├── khmermorph/                 # lookup + adapters to existing tools
-├── eval/
-│   ├── gold_v0.1.jsonl
-│   └── ablation.py
-├── docs/
-│   └── annotation_guide.md
-├── report/
-│   └── results.md
-└── tests/
-```
+Additional utilities include `python tools/find_candidates.py --help` for heuristic candidate grouping and `python pilot/agreement.py path/to/your_sheet.csv` to score a completed sheet using the documented column schema. Candidate grouping is not a substitute for Khmer review. The Hugging Face word-list workflow in `tools/check_wordlist.py` has a separate optional dependency and gated external data requirements; see its module help and `NOTICE.md` before use. The external dataset is not part of this repository.
 
-## How the lexicon is built
+## Project status and roadmap
 
-- Entries are chosen by how often a variant actually appears in real Khmer text, so a small lexicon covers as much real usage as possible.
-- Every entry records its source and reviewer.
-- Each entry is validated by someone fluent in Khmer. Disputed cases are kept and marked `disputed`, not hidden.
-- Khmer prefixes and infixes are **not** stripped automatically. A relation is only added when its linguistic function has been validated.
-- Cases that need a policy decision (for example, look-alike subscript letters) are documented in the annotation guide.
+The package is version `0.0.1` in `pyproject.toml` and is not yet published on PyPI. The current code supports lookup, validation, basic exports, and experimental utilities described above. There are no accepted entries in the committed lexicon, no agreed final canonical-form policy, and no real-world evaluation results. Items such as broader annotation, a reviewed lexicon, external analyzer integrations, or model experiments are future work and should not be treated as implemented features.
 
-## Limitations
+## Data and software licensing
 
-- **Partial coverage.** With about 2,000 entries, many words in real text will return `unknown`. Coverage is reported alongside accuracy.
-- **Most words map to themselves.** Khmer has little inflection, so the value is in variants and the honest `unknown`.
-- **Depends on other tools.** Results depend on the segmenter and normalizer you pair it with.
-- **Formal vs. colloquial text.** The first release will be tested on a limited range of text; the report states which.
+The repository includes an MIT `LICENSE`, but its text does not explicitly scope the grant to code. Read it alongside [the data provenance audit](docs/data_provenance_audit.md): the audit records unresolved authorship and redistribution questions for the lexicon examples, `audit.csv`, and toy evaluation data. Do not assume that the MIT file establishes redistribution rights for those datasets. `NOTICE.md` reports the terms of a gated third-party reference lexicon; the referenced dataset is not included here, and its underlying content provenance remains unverified. Confirm applicable terms and attribution before using that source.
 
-## Related work and what is reused
-
-KhmerMorph is meant to complement existing Khmer tools, not replace them. Planned reuse is subject to checking each tool's license.
-
-- Existing Khmer tokenizers and normalizers (for example khmer-nltk, khmer-tokenizer, khmercut).
-- The Khmer analysis plugin for Elasticsearch (khmerlang), which provides a tokenizer, character-order correction, number, stop-word and synonym filters.
-- Published Khmer NLP work, including the Khmer tokenization and POS corpus by Kaing et al. (2021), the khPOS corpus, the KSW stop-word dictionary, and Khmer word-search and normalization work by Buoy et al.
-
-What KhmerMorph adds: a **reviewed, sourced variant lexicon**, a **written canonical-form policy**, and a **measured ablation** of which preprocessing steps help Khmer retrieval.
-
-## Licensing *(to be confirmed after the source audit)*
-
-- Code: Apache-2.0 or MIT (proposed).
-- Lexicon and gold set: CC BY 4.0 (proposed).
-- Data from non-commercial sources (for example, some existing Khmer corpora) will **not** be copied into the lexicon. Every source and its license is listed in `lexicon/SOURCES.md`.
-
-## Roadmap
-
-| Version | Focus |
-|---|---|
-| v0.1 | Lexicon, canonical-form policy, lookup, search-engine export, gold set, ablation report |
-| v0.2 | Word families and compounds, guided by v0.1 errors |
-| v0.3 | Contextual model experiment, only if the data justifies it |
-| Later | REST API, larger annotated corpus, stemmer experiments approved by linguists |
+No separate license for project data or documentation is currently declared. The upstream license statement and claims about reference-only use are repository documentation, not independent verification. Project owners should clarify the intended scope of the MIT license and confirm provenance and data terms before redistribution.
 
 ## Contributing
 
-Native Khmer speakers, linguists and students are welcome. See `CONTRIBUTING.md` for the entry template and the review process. Start with entries marked `unreviewed`, or propose a new one with a source.
+Read `CONTRIBUTING.md` and the draft `docs/annotation_guide.md` before proposing changes. New lexicon records need a source ID recorded in `lexicon/SOURCES.md`; source visibility alone does not establish permission to redistribute its contents. The current seed entries are pipeline fixtures, not reviewed spelling recommendations.
 
-## Citation
 
-A `CITATION.cff` file will be added with the first release. Until then, please link to this repository.
-
-## Acknowledgements
-
-*To be filled in: reviewers, institutions, and funders.*
-- The [Khmer Lexicon Dataset](https://huggingface.co/datasets/khopilot/khmer-lexicon) by khopilot (CC BY 4.0), used as a reference word list. See `NOTICE.md`.

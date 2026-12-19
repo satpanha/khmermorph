@@ -1,0 +1,48 @@
+name: Feature request
+description: Propose a change to KhmerMorph.
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Please describe the need and intended use. Proposals that affect Khmer forms or annotation policy require linguistic review; an issue is not itself a policy decision.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem or unmet need would this proposal address?
+      placeholder: Describe the problem from the user's perspective.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What change would you like to see? Alternatives are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Expected use case
+      description: Who would use this, and in what situation?
+      placeholder: Give a concrete workflow or example.
+    validations:
+      required: true
+  - type: dropdown
+    id: policy-impact
+    attributes:
+      label: Does this affect Khmer linguistic or annotation policy?
+      description: Examples include canonical forms, variant relations, reviewer criteria, or annotation guidance.
+      options:
+        - Unsure
+        - Yes
+        - No
+    validations:
+      required: true
+  - type: textarea
+    id: policy-details
+    attributes:
+      label: Linguistic or annotation considerations
+      description: If yes or unsure, explain the question and what review may be needed. Do not present an unresolved spelling decision as settled.
+    validations:
+      required: false

@@ -1,0 +1,15 @@
+include README.md
+include LICENSE
+include NOTICE.md
+include CITATION.cff
+include CHANGELOG.md
+prune tests
+prune eval
+prune exports
+prune lexicon
+prune pilot
+prune tools
+prune docs
+prune data
+exclude audit.csv
+global-exclude __pycache__ *.py[cod]
