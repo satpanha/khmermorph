@@ -14,8 +14,16 @@ def test_clean_words_filters_and_dedupes():
 
 
 def test_annotate_marks_known_forms():
-    rows = [{"group": "1", "total_count": "6", "forms_with_counts": f"{RIGHTS_OK}:4 | {RIGHTS_BAD}:2",
-             "decision_canonical": "", "decision_relation": "", "notes": ""}]
+    rows = [
+        {
+            "group": "1",
+            "total_count": "6",
+            "forms_with_counts": f"{RIGHTS_OK}:4 | {RIGHTS_BAD}:2",
+            "decision_canonical": "",
+            "decision_relation": "",
+            "notes": "",
+        }
+    ]
     out = cw.annotate_rows(rows, {RIGHTS_OK})
     assert out[0]["known_headwords"] == RIGHTS_OK and out[0]["n_known"] == 1
 
@@ -36,9 +44,17 @@ def test_wilson_and_score(tmp_path):
     lo, hi = cw.wilson(0, 100)
     assert lo == 0 or lo < 1e-9
     assert 0.03 < hi < 0.05
-    rows = [{"verdict": "correct"}] * 8 + [{"verdict": "incorrect"}] * 2 + [{"verdict": "unsure"}]
+    rows = (
+        [{"verdict": "correct"}] * 8
+        + [{"verdict": "incorrect"}] * 2
+        + [{"verdict": "unsure"}]
+    )
     r = cw.score_audit(rows)
-    assert r["error_rate"] == 0.2 and r["unsure"] == 1 and r["ci95"][0] < 0.2 < r["ci95"][1]
+    assert (
+        r["error_rate"] == 0.2
+        and r["unsure"] == 1
+        and r["ci95"][0] < 0.2 < r["ci95"][1]
+    )
 
 
 def test_cli_with_local_file(tmp_path):

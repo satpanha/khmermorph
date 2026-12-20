@@ -1,4 +1,3 @@
-import json
 import pytest
 from khmermorph import Lexicon, has_khmer, normalize_token
 from khmermorph.core import Entry
@@ -6,27 +5,43 @@ from samples import PHEASA, RIGHTS_OK, RIGHTS_BAD, HUS_TA, HUS_DA
 
 
 def E(s, c, rel="spelling_variant", st="unreviewed", reviewer="", source="t"):
-    return Entry(surface=s, canonical=c, relation=rel, status=st, source=source, reviewer=reviewer, line=1)
+    return Entry(
+        surface=s,
+        canonical=c,
+        relation=rel,
+        status=st,
+        source=source,
+        reviewer=reviewer,
+        line=1,
+    )
 
 
 @pytest.fixture
 def lex():
-    return Lexicon([
-        E(PHEASA, PHEASA, "same"),
-        E(RIGHTS_OK, RIGHTS_OK, "same", "accepted", "r1"),
-        E(RIGHTS_BAD, RIGHTS_OK, "encoding_variant", "accepted", "r1"),
-        E(HUS_DA, HUS_TA, "spelling_variant", "disputed"),
-    ])
+    return Lexicon(
+        [
+            E(PHEASA, PHEASA, "same"),
+            E(RIGHTS_OK, RIGHTS_OK, "same", "accepted", "r1"),
+            E(RIGHTS_BAD, RIGHTS_OK, "encoding_variant", "accepted", "r1"),
+            E(HUS_DA, HUS_TA, "spelling_variant", "disputed"),
+        ]
+    )
 
 
 def test_found(lex):
     r = lex.lookup(PHEASA)
-    assert r["status"] == "found" and r["canonical"] == PHEASA and r["reviewed"] is False
+    assert (
+        r["status"] == "found" and r["canonical"] == PHEASA and r["reviewed"] is False
+    )
 
 
 def test_variant(lex):
     r = lex.lookup(RIGHTS_BAD)
-    assert r["status"] == "variant" and r["canonical"] == RIGHTS_OK and r["reviewed"] is True
+    assert (
+        r["status"] == "variant"
+        and r["canonical"] == RIGHTS_OK
+        and r["reviewed"] is True
+    )
 
 
 def test_unknown_never_guesses(lex):
@@ -42,7 +57,11 @@ def test_out_of_scope(lex):
 
 def test_disputed_is_ambiguous(lex):
     r = lex.lookup(HUS_DA)
-    assert r["status"] == "ambiguous" and r["reason"] == "disputed" and r["canonical"] is None
+    assert (
+        r["status"] == "ambiguous"
+        and r["reason"] == "disputed"
+        and r["canonical"] is None
+    )
 
 
 def test_reviewed_only_filters(lex):
@@ -58,12 +77,16 @@ def test_edge_cleanup_keeps_interior():
 
 
 def test_validate_catches_problems():
-    bad = Lexicon([
-        E(PHEASA, PHEASA, "same", "accepted", ""),          # accepted without reviewer
-        E(RIGHTS_BAD, RIGHTS_OK, "encoding_variant"),
-        E(RIGHTS_BAD, PHEASA, "encoding_variant"),          # conflicting canonicals
-        E(RIGHTS_OK, RIGHTS_OK, "spelling_variant"),        # variant with surface == canonical
-    ])
+    bad = Lexicon(
+        [
+            E(PHEASA, PHEASA, "same", "accepted", ""),  # accepted without reviewer
+            E(RIGHTS_BAD, RIGHTS_OK, "encoding_variant"),
+            E(RIGHTS_BAD, PHEASA, "encoding_variant"),  # conflicting canonicals
+            E(
+                RIGHTS_OK, RIGHTS_OK, "spelling_variant"
+            ),  # variant with surface == canonical
+        ]
+    )
     msgs = " ".join(m for _, _, m in bad.validate())
     assert "needs a reviewer" in msgs
     assert "conflicting canonicals" in msgs
@@ -72,5 +95,6 @@ def test_validate_catches_problems():
 
 def test_seed_lexicon_is_valid():
     from khmermorph import default_lexicon_path
+
     lex = Lexicon.from_jsonl(default_lexicon_path())
     assert [p for p in lex.validate() if p[0] == "error"] == []

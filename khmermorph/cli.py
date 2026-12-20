@@ -1,4 +1,5 @@
 """Command line interface."""
+
 from __future__ import annotations
 
 import argparse
@@ -11,15 +12,23 @@ from .exports import write_csv, write_synonyms
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(prog="khmermorph", description="Khmer variant lexicon (pre-alpha)")
-    p.add_argument("--lexicon", help="path to lexicon JSONL (default: repo lexicon/lexicon_v0.1.jsonl)")
+    p = argparse.ArgumentParser(
+        prog="khmermorph", description="Khmer variant lexicon (pre-alpha)"
+    )
+    p.add_argument(
+        "--lexicon",
+        help="path to lexicon JSONL (default: repo lexicon/lexicon_v0.1.jsonl)",
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("lookup", help="look up one word")
     s.add_argument("word")
     s.add_argument("--reviewed-only", action="store_true")
 
-    s = sub.add_parser("process", help="look up every whitespace-separated token in a text file (text must be pre-segmented)")
+    s = sub.add_parser(
+        "process",
+        help="look up every whitespace-separated token in a text file (text must be pre-segmented)",
+    )
     s.add_argument("input")
     s.add_argument("--output", help="JSONL output path (default: stdout)")
     s.add_argument("--reviewed-only", action="store_true")

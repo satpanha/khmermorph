@@ -7,16 +7,26 @@ from samples import PHEASA, RIGHTS_OK, RIGHTS_BAD, HUS_TA, HUS_DA
 
 
 def E(s, c, rel, st, reviewer=""):
-    return Entry(surface=s, canonical=c, relation=rel, status=st, source="t", reviewer=reviewer, line=1)
+    return Entry(
+        surface=s,
+        canonical=c,
+        relation=rel,
+        status=st,
+        source="t",
+        reviewer=reviewer,
+        line=1,
+    )
 
 
 def make():
-    return Lexicon([
-        E(PHEASA, PHEASA, "same", "accepted", "r"),
-        E(RIGHTS_BAD, RIGHTS_OK, "encoding_variant", "accepted", "r"),
-        E(HUS_DA, HUS_TA, "spelling_variant", "disputed"),
-        E("\u1780\u17b6", "\u1780\u17b6\u17c6", "spelling_variant", "unreviewed"),
-    ])
+    return Lexicon(
+        [
+            E(PHEASA, PHEASA, "same", "accepted", "r"),
+            E(RIGHTS_BAD, RIGHTS_OK, "encoding_variant", "accepted", "r"),
+            E(HUS_DA, HUS_TA, "spelling_variant", "disputed"),
+            E("\u1780\u17b6", "\u1780\u17b6\u17c6", "spelling_variant", "unreviewed"),
+        ]
+    )
 
 
 def test_default_exports_only_accepted():
@@ -38,14 +48,27 @@ def test_write_files(tmp_path):
 
 def test_cli_lookup_and_process(tmp_path, capsys):
     lexf = tmp_path / "lex.jsonl"
-    lexf.write_text(json.dumps({"surface": RIGHTS_BAD, "canonical": RIGHTS_OK, "relation": "encoding_variant",
-                                "status": "accepted", "source": "t", "reviewer": "r", "notes": ""},
-                               ensure_ascii=False) + "\n", encoding="utf-8")
+    lexf.write_text(
+        json.dumps(
+            {
+                "surface": RIGHTS_BAD,
+                "canonical": RIGHTS_OK,
+                "relation": "encoding_variant",
+                "status": "accepted",
+                "source": "t",
+                "reviewer": "r",
+                "notes": "",
+            },
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     assert main(["--lexicon", str(lexf), "lookup", RIGHTS_BAD]) == 0
     assert json.loads(capsys.readouterr().out)["canonical"] == RIGHTS_OK
     inp = tmp_path / "in.txt"
     inp.write_text(f"{RIGHTS_BAD} hello\n", encoding="utf-8")
     assert main(["--lexicon", str(lexf), "process", str(inp)]) == 0
-    recs = [json.loads(l) for l in capsys.readouterr().out.splitlines()]
+    recs = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     assert [r["status"] for r in recs] == ["variant", "out_of_scope"]
     assert main(["--lexicon", str(lexf), "validate"]) == 0

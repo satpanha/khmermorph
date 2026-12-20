@@ -1,4 +1,5 @@
 """Convenience API: lazily loads the default lexicon."""
+
 from __future__ import annotations
 
 import os
@@ -19,7 +20,9 @@ def default_lexicon_path() -> Path:
     return Path(__file__).resolve().parent.parent / "lexicon" / "lexicon_v0.1.jsonl"
 
 
-def lookup(word: str, reviewed_only: bool = False, lexicon: Optional[Lexicon] = None) -> dict:
+def lookup(
+    word: str, reviewed_only: bool = False, lexicon: Optional[Lexicon] = None
+) -> dict:
     global _cache
     if lexicon is None:
         if _cache is None:

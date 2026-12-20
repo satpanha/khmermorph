@@ -6,6 +6,7 @@ Implemented steps use only this package. Steps that need external tools
 (ICU syllables, word segmentation, character-order fix) are listed in ADAPTERS
 as planned hooks.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,7 +21,11 @@ sys.path.insert(0, str(ROOT))
 
 from khmermorph import Lexicon, default_lexicon_path, normalize_token  # noqa: E402
 
-ADAPTERS = ["ICU syllable tokens (planned)", "word segmentation (planned)", "character-order correction (planned)"]
+ADAPTERS = [
+    "ICU syllable tokens (planned)",
+    "word segmentation (planned)",
+    "character-order correction (planned)",
+]
 
 
 def read_jsonl(path):
@@ -42,7 +47,9 @@ def bm25_rank(docs, query, k1=1.2, b=0.75):
         for t in set(query):
             if t in tf:
                 idf = math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5))
-                s += idf * tf[t] * (k1 + 1) / (tf[t] + k1 * (1 - b + b * len(d) / avgdl))
+                s += (
+                    idf * tf[t] * (k1 + 1) / (tf[t] + k1 * (1 - b + b * len(d) / avgdl))
+                )
         if s > 0:
             scores[pid] = s
     return sorted(scores, key=lambda p: (-scores[p], p))
@@ -100,7 +107,9 @@ def main(argv=None):
         if j.get("relevance", 1) > 0:
             rel[j["query_id"]].add(j["passage_id"])
     sw_path = data / "stopwords.txt"
-    stopwords = set(sw_path.read_text(encoding="utf-8").split()) if sw_path.exists() else set()
+    stopwords = (
+        set(sw_path.read_text(encoding="utf-8").split()) if sw_path.exists() else set()
+    )
     lex = Lexicon.from_jsonl(a.lexicon)
 
     print(f"| Setup | Recall@{a.k} | MRR |\n|---|---|---|")
@@ -111,7 +120,7 @@ def main(argv=None):
             ranked = bm25_rank(docs, fn(q["text"]))
             recs.append(recall_at_k(ranked, rel[q["id"]], a.k))
             rrs.append(reciprocal_rank(ranked, rel[q["id"]]))
-        print(f"| {name} | {sum(recs)/len(recs):.2f} | {sum(rrs)/len(rrs):.2f} |")
+        print(f"| {name} | {sum(recs) / len(recs):.2f} | {sum(rrs) / len(rrs):.2f} |")
     for name in ADAPTERS:
         print(f"| {name} | TBD | TBD |")
     if "toy" in str(data):

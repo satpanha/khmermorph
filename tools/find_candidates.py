@@ -11,6 +11,7 @@ Folding rules used for grouping (heuristics, not linguistic claims):
   3. characters are sorted, so character-order variants group together
      (false positives are expected; reviewers filter them)
 """
+
 from __future__ import annotations
 
 import argparse
@@ -29,7 +30,9 @@ def fold(token: str) -> str:
 
 
 def find_groups(tokens, min_count=2):
-    counts = Counter(t for t in (normalize_token(x) for x in tokens) if t and has_khmer(t))
+    counts = Counter(
+        t for t in (normalize_token(x) for x in tokens) if t and has_khmer(t)
+    )
     groups = defaultdict(Counter)
     for tok, n in counts.items():
         groups[fold(tok)][tok] = n
@@ -49,9 +52,22 @@ def main(argv=None):
     a = ap.parse_args(argv)
     tokens = Path(a.corpus).read_text(encoding="utf-8").split()
     rows = find_groups(tokens, a.min_count)
-    out = open(a.output, "w", encoding="utf-8-sig", newline="") if a.output else sys.stdout
+    out = (
+        open(a.output, "w", encoding="utf-8-sig", newline="")
+        if a.output
+        else sys.stdout
+    )
     w = csv.writer(out)
-    w.writerow(["group", "total_count", "forms_with_counts", "decision_canonical", "decision_relation", "notes"])
+    w.writerow(
+        [
+            "group",
+            "total_count",
+            "forms_with_counts",
+            "decision_canonical",
+            "decision_relation",
+            "notes",
+        ]
+    )
     for i, forms in enumerate(rows, 1):
         desc = " | ".join(f"{f}:{n}" for f, n in forms.most_common())
         w.writerow([i, sum(forms.values()), desc, "", "", ""])

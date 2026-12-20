@@ -1,4 +1,5 @@
 """Core logic: lexicon loading, validation and abstaining lookup."""
+
 from __future__ import annotations
 
 import json
@@ -114,8 +115,13 @@ class Lexicon:
                 add("error", e, "canonical is not in normalized form")
             if e.relation == "same" and e.surface != e.canonical:
                 add("error", e, "relation 'same' requires surface == canonical")
-            if e.relation in ("spelling_variant", "encoding_variant") and e.surface == e.canonical:
-                add("error", e, f"relation {e.relation!r} requires surface != canonical")
+            if (
+                e.relation in ("spelling_variant", "encoding_variant")
+                and e.surface == e.canonical
+            ):
+                add(
+                    "error", e, f"relation {e.relation!r} requires surface != canonical"
+                )
             if e.status == "accepted" and not e.reviewer:
                 add("error", e, "accepted entry needs a reviewer")
             key = (e.surface, e.canonical)
@@ -126,7 +132,11 @@ class Lexicon:
         for surface, es in self._index.items():
             live = {e.canonical for e in es if e.status != "disputed"}
             if len(live) > 1:
-                add("error", es[0], f"conflicting canonicals for {surface!r}: mark as disputed or resolve")
+                add(
+                    "error",
+                    es[0],
+                    f"conflicting canonicals for {surface!r}: mark as disputed or resolve",
+                )
 
         same_forms = {e.surface for e in self.entries if e.relation == "same"}
         for e in self.entries:
