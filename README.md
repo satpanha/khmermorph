@@ -18,7 +18,7 @@ KhmerMorph does not tokenize or segment Khmer text, correct arbitrary spelling, 
 
 ## Requirements and installation
 
-Python 3.9 or later is required. From a repository checkout, install the package in editable mode:
+Python 3.10 or later is required. From a repository checkout, install the package in editable mode:
 
 ```console
 python -m pip install -e .
