@@ -7,7 +7,7 @@ name = "khmermorph"
 version = "0.0.1"
 description = "Khmer variant lexicon lookup, validation, and export tools (pre-alpha)."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "SAT PANHA" }]
 dependencies = []
 
