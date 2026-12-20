@@ -6,3 +6,7 @@ build/
 .venv/
 data/
 *.parquet
+.env
+.env.*
+audit*.csv
+candidates*.csv

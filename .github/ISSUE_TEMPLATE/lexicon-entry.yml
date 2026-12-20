@@ -1,0 +1,39 @@
+name: Lexicon entry proposal
+description: Propose a sourced lexicon entry for reviewer consideration.
+title: "[Lexicon]: "
+labels: [lexicon-entry, needs-reviewer]
+body:
+  - type: input
+    id: surface
+    attributes: {label: Surface, description: Proposed written form}
+    validations: {required: true}
+  - type: input
+    id: canonical
+    attributes: {label: Canonical form}
+    validations: {required: true}
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Relation
+      options: [spelling_variant, encoding_variant]
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes: {label: Source, description: ID from lexicon/SOURCES.md, or link and license}
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes: {label: Evidence, description: Example sentence; no personal data}
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes: {label: Notes}
+    validations: {required: false}
+  - type: checkboxes
+    id: policy
+    attributes:
+      label: Review checks
+      options:
+        - {label: I read docs/annotation_guide.md, required: true}
+        - {label: The source allows redistribution or is proposed for review, required: true}
+        - {label: The example contains no personal data, required: true}
