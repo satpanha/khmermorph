@@ -1,5 +1,9 @@
 # KhmerMorph
 
+[![CI](https://github.com/satpanha/khmermorph/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/satpanha/khmermorph/actions/workflows/ci.yml)
+
+**Project health:** [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+
 KhmerMorph is a small Python package for looking up Khmer written forms in a local lexicon. It normalizes a token conservatively, then returns a known form, a mapped variant, an ambiguous result, or an abstaining result when it cannot decide.
 
 The repository is pre-alpha. Its committed lexicon contains four seed examples for exercising the software; they are marked unreviewed or disputed and are not a reviewed Khmer resource. The project has no published package release, real-world evaluation set, or demonstrated linguistic accuracy.
