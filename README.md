@@ -1,5 +1,9 @@
 # KhmerMorph
 
+[![CI](https://github.com/TODO(GITHUB_OWNER)/khmermorph/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TODO(GITHUB_OWNER)/khmermorph/actions/workflows/ci.yml)
+
+**Project health:** [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+
 KhmerMorph is a small Python package for looking up Khmer written forms in a local lexicon. It normalizes a token conservatively, then returns a known form, a mapped variant, an ambiguous result, or an abstaining result when it cannot decide.
 
 The repository is pre-alpha. Its committed lexicon contains four seed examples for exercising the software; they are marked unreviewed or disputed and are not a reviewed Khmer resource. The project has no published package release, real-world evaluation set, or demonstrated linguistic accuracy.
@@ -94,8 +98,8 @@ Validation checks required values, field values, normalization, relation consist
 After installation from a checkout, the `khmermorph` command is available. The global `--lexicon` option can select another JSONL file:
 
 ```console
-khmermorph --lexicon lexicon/lexicon_v0.1.jsonl lookup "សិទ្ធិ"
-khmermorph --lexicon lexicon/lexicon_v0.1.jsonl lookup --reviewed-only "សិទ្ធិ"
+khmermorph --lexicon lexicon/lexicon_v0.1.jsonl lookup "ážŸáž·áž‘áŸ’áž’áž·"
+khmermorph --lexicon lexicon/lexicon_v0.1.jsonl lookup --reviewed-only "ážŸáž·áž‘áŸ’áž’áž·"
 khmermorph --lexicon lexicon/lexicon_v0.1.jsonl validate
 ```
 
@@ -150,7 +154,7 @@ The package is version `0.0.1` in `pyproject.toml` and is not yet published on P
 
 ## Data and software licensing
 
-The repository includes an MIT `LICENSE`, but its text does not explicitly scope the grant to code. Read it alongside [the data provenance audit](docs/data_provenance_audit.md): the audit records unresolved authorship and redistribution questions for the lexicon examples, `audit.csv`, and toy evaluation data. Do not assume that the MIT file establishes redistribution rights for those datasets. `NOTICE.md` reports the terms of a gated third-party reference lexicon; the referenced dataset is not included here, and its underlying content provenance remains unverified. Confirm applicable terms and attribution before using that source.
+The repository includes an existing MIT `LICENSE`; its intended code scope remains to be confirmed. `LICENSE-DATA` records the project’s intended CC BY 4.0 terms for lexicon/ and eval/ while noting that source-specific provenance and permissions still require review. Read it alongside [the data provenance audit](docs/data_provenance_audit.md): the audit records unresolved authorship and redistribution questions for the lexicon examples, `audit.csv`, and toy evaluation data. Do not assume that the MIT file establishes redistribution rights for those datasets. `NOTICE.md` reports the terms of a gated third-party reference lexicon; the referenced dataset is not included here, and its underlying content provenance remains unverified. Confirm applicable terms and attribution before using that source.
 
 No separate license for project data or documentation is currently declared. The upstream license statement and claims about reference-only use are repository documentation, not independent verification. Project owners should clarify the intended scope of the MIT license and confirm provenance and data terms before redistribution.
 

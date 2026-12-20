@@ -3,6 +3,8 @@ message: "If you use this software, please cite it as below."
 title: KhmerMorph
 type: software
 authors:
-  - name: "SAT PANHA"
+  - name: "TODO(AUTHOR_NAME)"
 version: 0.0.1
-repository-code: "https://github.com/satpanha/khmermorph"
+repository-code: "https://github.com/TODO(GITHUB_OWNER)/khmermorph"
+license: "TODO(CODE_LICENSE)"
+date-released: "TODO(date-released)"

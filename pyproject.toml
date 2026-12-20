@@ -8,12 +8,24 @@ version = "0.0.1"
 description = "Khmer variant lexicon lookup, validation, and export tools (pre-alpha)."
 readme = "README.md"
 requires-python = ">=3.9"
-authors = [{ name = "SAT PANHA" }]
+authors = [{ name = "TODO(AUTHOR_NAME)" }]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/TODO(GITHUB_OWNER)/khmermorph"
+Issues = "https://github.com/TODO(GITHUB_OWNER)/khmermorph/issues"
+
 [project.optional-dependencies]
-dev = ["pytest"]
-lint = ["ruff"]
+dev = ["pytest", "ruff"]
 hf = ["datasets"]
 
 [project.scripts]
@@ -27,6 +39,7 @@ include-package-data = false
 testpaths = ["tests"]
 
 [tool.ruff]
+line-length = 100
 target-version = "py39"
 
 [tool.ruff.lint]

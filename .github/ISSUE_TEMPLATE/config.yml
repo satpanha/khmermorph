@@ -1,14 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Read the README
-    url: https://github.com/satpanha/khmermorph/blob/main/README.md
-    about: Check the current scope, installation instructions, and known limitations.
-  - name: Contribution guidance
-    url: https://github.com/satpanha/khmermorph/blob/main/CONTRIBUTING.md
-    about: Review the contribution process and source-provenance expectations.
-  - name: Annotation guide (draft)
-    url: https://github.com/satpanha/khmermorph/blob/main/docs/annotation_guide.md
-    about: Review the draft annotation policy and its open linguistic questions.
-  - name: Security reporting policy
-    url: https://github.com/satpanha/khmermorph/blob/main/SECURITY.md
-    about: Read the current security reporting instructions and channel status.
+  - name: Discussions
+    url: https://github.com/TODO(GITHUB_OWNER)/khmermorph/discussions
+    about: Ask project questions and discuss policy.
+  - name: Private security advisories
+    url: https://github.com/TODO(GITHUB_OWNER)/khmermorph/security/advisories/new
+    about: Privately report a vulnerability.
